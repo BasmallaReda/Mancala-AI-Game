@@ -97,7 +97,7 @@ def minimax(board, player, depth, root_player, eval_fn, counter):
             if score > best_score:
                 best_score = score
                 best_move = pit
-        return best_score, best_move
+        return best_move
     else:
         best_score = float("inf")
         best_move = moves[0]
@@ -107,7 +107,7 @@ def minimax(board, player, depth, root_player, eval_fn, counter):
             if score < best_score:
                 best_score = score
                 best_move = pit
-        return  best_move
+        return  best_move, 
 
 
 def get_best_move(board, player, depth=4, eval_fn=basic_eval):

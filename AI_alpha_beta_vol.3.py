@@ -1,53 +1,51 @@
-Python 3.13.13 (tags/v3.13.13:01104ce, Apr  7 2026, 19:25:48) [MSC v.1944 64 bit (AMD64)] on win32
-Enter "help" below or click "Help" above for more information.
->>> 
-... 
-... 
-... 
-... 
-... # CHECK IF GAME IS OVER
-... 
-... 
-... def is_game_over(board):
-... 
-...     ai_empty = True
-...     player_empty = True
-... 
-...     for i in range(6):
-...         if board[i] != 0:
-...             ai_empty = False
-... 
-...     for i in range(7, 13):
-...         if board[i] != 0:
-...             player_empty = False
-... 
-...     return ai_empty or player_empty
-... 
-... 
-... 
-... # MAKE A MOVE
-... 
-... 
-... def make_move(board, move, is_ai_turn):
-... 
-...     new_board = board.copy()
-... 
-...     stones = new_board[move]
-...     new_board[move] = 0
-... 
-...     current = move
-... 
-...     # Distribute stones
-...     while stones > 0:
-... 
-...         current = (current + 1) % 14
-... 
-...         # AI skips player's store
-...         if is_ai_turn and current == 13:
-...             continue
-... 
-...         # Player skips AI's store
-...         if not is_ai_turn and current == 6:
+ 
+
+
+
+
+# CHECK IF GAME IS OVER
+
+
+def is_game_over(board):
+
+    ai_empty = True
+    player_empty = True
+
+    for i in range(6):
+        if board[i] != 0:
+            ai_empty = False
+
+    for i in range(7, 13):
+        if board[i] != 0:
+            player_empty = False
+             
+    return ai_empty or player_empty
+
+
+
+# MAKE A MOVE
+
+
+def make_move(board, move, is_ai_turn):
+
+    new_board = board.copy()
+
+    stones = new_board[move]
+    new_board[move] = 0
+
+    current = move
+
+    # Distribute stones
+    while stones > 0:
+
+        current = (current + 1) % 14
+
+        # AI skips player's store
+        if is_ai_turn and current == 13:
+            continue
+
+        # Player skips AI's store
+        if not is_ai_turn and current == 6:
             continue
 
         new_board[current] += 1

@@ -57,4 +57,4 @@ class GreedyAgent:
                 best_extra_turn = extra_turn
 
         self.execution_time = time.time() - start_time
-        return best_move, self.nodes_visited, self.execution_time
+        return best_move, self.execution_time, self.nodes_visited
