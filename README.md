@@ -1,46 +1,71 @@
 # Mancala (Kalah) AI
 
-Course C-AI 311 (Introduction to AI), Project 11.
-A Kalah game with a GUI and five AI players: Minimax, Alpha-Beta, Expectimax, Beam Search and Greedy.
+**Course:** C-AI 311 – Introduction to AI  
+**Project:** 11
 
-## Team
+A Kalah game featuring a graphical user interface (GUI) and five AI players: Minimax, Alpha-Beta Pruning, Expectimax, Beam Search, and Greedy.
+
+## Team Members
 
 | Name | ID | Role |
-| --- | --- | --- |
+|---|---|---|
 | Basmala Reda Dewidar | 24-101502 | Leader |
 | Hana Ahmed EzzElDin | 24-101336 | Member |
 | Badr Ahmed Ouda | 24-101338 | Member |
-| Marwan Walid Kandil |  24-101070 | Member |
-| Omar Khattab |  24-101227 | Member |
+| Marwan Walid Kandil | 24-101070 | Member |
+| Omar Khattab | 24-101227 | Member |
 | Mohamed Tamer | 24-101110 | Member |
 
-## Install
+## Installation
 
-1. Install Python 3.9 or newer from https://www.python.org/downloads/ (tick "Add Python to PATH" on Windows).
-2. Download or clone this project and open a terminal in its folder.
-3. Install the requirements (there are no extra packages, so this only checks):
-   `pip install -r requirements.txt`
-4. Linux only: `sudo apt install python3-tk`
+1. Install **Python 3.9 or newer** from [python.org](https://www.python.org/downloads/). On Windows, make sure to select **Add Python to PATH** during installation.
+2. Download or clone the project and open a terminal in the project directory.
+3. Install the dependencies:
 
-## Run
+   ```bash
+   pip install -r requirements.txt
+   ```
 
-- GUI (recommended): `python gui_simple.py`
-  1. Choose the mode: Human vs AI or AI vs AI.
-  2. Choose the algorithm, evaluation (Basic or Advanced), depth, beam width, first player and stones per pit.
-  3. Click **New Game**. Use **Pause**, **Restart** and **New Game** during play.
-  4. The panel under the board shows the AI move, nodes visited, time and extra turns. The log lists every move.
-- Terminal: `python main.py`
+4. **Linux only:** Install Tkinter if it is not already available:
 
-## Files
+   ```bash
+   sudo apt install python3-tk
+   ```
 
-| File | Content |
-| --- | --- |
-| `gui_simple.py` | Tkinter GUI |
-| `main.py` | Terminal game |
-| `minimax.py` | Minimax |
-| `final_AI_project.py` | Alpha-Beta (selected approach) |
-| `ExpectiMax.py` | Expectimax |
-| `Beam.py` | Beam Search |
-| `greedy_agent_code.py` | Greedy |
-| `evaluation2.py` | Basic and Advanced evaluation |
-| `Report.pdf` | Documentation and results |
+## Running the Project
+
+### GUI (Recommended)
+
+Run:
+
+```bash
+python gui_simple.py
+```
+
+1. Select the game mode: **Human vs AI** or **AI vs AI**.
+2. Configure the AI algorithm, evaluation function (Basic or Advanced), search depth, beam width, first player, and initial stones per pit.
+3. Click **New Game** to start.
+4. Use **Pause**, **Restart**, or **New Game** during gameplay.
+5. Monitor AI performance through the displayed move, visited nodes, execution time, and extra turns. The move log records the game history.
+
+### Terminal
+
+Run:
+
+```bash
+python main.py
+```
+
+## Project Files
+
+| File | Description |
+|---|---|
+| `gui_simple.py` | Tkinter graphical interface |
+| `main.py` | Terminal-based game |
+| `minimax.py` | Minimax algorithm |
+| `final_AI_project.py` | Alpha-Beta Pruning (selected approach) |
+| `ExpectiMax.py` | Expectimax algorithm |
+| `Beam.py` | Beam Search algorithm |
+| `greedy_agent_code.py` | Greedy algorithm |
+| `evaluation2.py` | Basic and Advanced evaluation functions |
+| `Report.pdf` | Project documentation and results |
