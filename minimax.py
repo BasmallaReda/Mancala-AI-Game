@@ -78,36 +78,38 @@ def basic_eval(board, player):
 
 #  3. Minimax Algorithm 
 
-def minimax(board, player, depth, root_player, eval_fn, counter):
-    counter[0] += 1  # Count visited nodes
 
-    # Stop at depth 0 or game over
+def minimax(board, player, depth, root_player, eval_fn):
+    # Stop at depth 0 or game over (counts as 1 visited node)
     if depth == 0 or is_game_over(board):
-        return eval_fn(board, root_player), None
+        return eval_fn(board, root_player), None, 1
 
     moves = get_legal_moves(board, player)
     maximizing = (player == root_player)  # Handles extra turns automatically!
+    nodes = 1  # Count this node
 
     if maximizing:
         best_score = float("-inf")
         best_move = moves[0]
         for pit in moves:
             next_b, next_p, _ = apply_move(board, player, pit)
-            score, _ = minimax(next_b, next_p, depth - 1, root_player, eval_fn, counter)
+            score, _, child_nodes = minimax(next_b, next_p, depth - 1, root_player, eval_fn)
+            nodes += child_nodes
             if score > best_score:
                 best_score = score
                 best_move = pit
-        return best_move
+        return  best_move, nodes
     else:
         best_score = float("inf")
         best_move = moves[0]
         for pit in moves:
             next_b, next_p, _ = apply_move(board, player, pit)
-            score, _ = minimax(next_b, next_p, depth - 1, root_player, eval_fn, counter)
+            score, _, child_nodes = minimax(next_b, next_p, depth - 1, root_player, eval_fn)
+            nodes += child_nodes
             if score < best_score:
                 best_score = score
                 best_move = pit
-        return  best_move, 
+        return  best_move, nodes
 
 
 def get_best_move(board, player, depth=4, eval_fn=basic_eval):
