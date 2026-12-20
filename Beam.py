@@ -1,4 +1,3 @@
-
 import time
 def play(Board, pit, turn):
 
@@ -179,7 +178,9 @@ def Beam(board, player, ai_player, depth, beam_width):
 
 def print_board(board):
 
-    print("\nPlayer 2 pits:", board[2])
+    # Player 2 sows from index 0 -> 5 going RIGHT-to-LEFT on a real board,
+    # so show its row reversed: the pit printed above yours is the one that faces it
+    print("\nPlayer 2 pits:", board[2][::-1])
     print("Player 2 store:", board[3][0])
 
     print("Player 1 pits:", board[0])
@@ -291,7 +292,7 @@ def main():
                 print("AI has no legal moves.")
                 break
 
-            print("AI chooses pit:", chosen_pit + 1)
+            print("AI chooses pit:", 6 - chosen_pit)   # label matches the reversed display
             print("Thinking time:", elapsed_time, "seconds")
 
         # ==================================
