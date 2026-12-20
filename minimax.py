@@ -1,10 +1,4 @@
-"""
-minimax.py — Person 4: Simple Minimax for Mancala (Kalah)
 
-Board layout (14 holes):
-  P1 pits: 0..5   | P1 store: 6
-  P2 pits: 7..12  | P2 store: 13
-"""
 
 import time
 
@@ -14,8 +8,7 @@ P1_STORE = 6
 P2_STORE = 13
 
 
-# --- 1. Game Helpers (can be replaced by team's shared game.py in Round 2) ---
-
+#1. Game Helpers
 def get_legal_moves(board, player):
     pits = range(0, 6) if player == P1 else range(7, 13)
     return [i for i in pits if board[i] > 0]
@@ -66,7 +59,7 @@ def apply_move(board, player, pit):
     return b, next_player, extra_turn
 
 
-# --- 2. Basic Evaluation (swap with Person 1's eval_fn in Round 2) ---
+# 2. Basic Evaluation (swap with Person 1's eval_fn in Round 2) ---
 
 def basic_eval(board, player):
     my_store = P1_STORE if player == P1 else P2_STORE
@@ -83,7 +76,7 @@ def basic_eval(board, player):
     return diff
 
 
-# --- 3. Minimax Algorithm (Person 4) ---
+#  3. Minimax Algorithm 
 
 def minimax(board, player, depth, root_player, eval_fn, counter):
     counter[0] += 1  # Count visited nodes
@@ -136,7 +129,7 @@ def get_best_move(board, player, depth=4, eval_fn=basic_eval):
     }
 
 
-# --- 4. Quick Test ---
+#  Quick Test 
 
 if __name__ == "__main__":
     opening = [4, 4, 4, 4, 4, 4, 0, 4, 4, 4, 4, 4, 4, 0]
