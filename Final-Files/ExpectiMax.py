@@ -46,9 +46,8 @@ def play(Board, pit, turn):
     return board, None, idx, extra_turn
 
 
-# Generate all legal next boards and their evaluation scores
-def generate_successors(board, player, ai_player, use_advanced=False):
-    eval_fn = advanced_evaluation if use_advanced else basic_evaluation
+# Generate all legal next boards
+def generate_successors(board, player):
     successors = []
 
     pit_range = range(0, 6) if player == 0 else range(7, 13)
@@ -59,8 +58,8 @@ def generate_successors(board, player, ai_player, use_advanced=False):
 
         new_board, last_row, last_pit, extra_turn = result
         next_player = player if extra_turn else (1 - player)
-        score = eval_fn(new_board, ai_player)
-        successors.append((new_board, next_player, pit, score))
+
+        successors.append((new_board, next_player, pit))
 
     return successors
 
@@ -79,27 +78,29 @@ def Expectimax(board, player, ai_player, depth, use_advanced=False):
         if depth <= 0 or sum(board[0:6]) == 0 or sum(board[7:13]) == 0:
             return eval_fn(board, ai_player)
 
-        successors = generate_successors(board, current_player, ai_player, use_advanced)
+        successors = generate_successors(board, current_player)
         if not successors:
             return eval_fn(board, ai_player)
 
         if current_player == ai_player:
             best_score = float('-inf')
-            for new_board, next_player, pit, score in successors:
+
+            for new_board, next_player, pit in successors:
                 value = search(new_board, next_player, depth - 1)
                 best_score = max(best_score, value)
+
             return best_score
         else:
             total = 0
-            for new_board, next_player, pit, score in successors:
+            for new_board, next_player, pit in successors:
                 total += search(new_board, next_player, depth - 1)
             return total / len(successors)
 
     best_pit = None
     best_score = float('-inf')
-    successors = generate_successors(board, player, ai_player, use_advanced)
+    successors = generate_successors(board, player)
 
-    for new_board, next_player, pit, score in successors:
+    for new_board, next_player, pit in successors:
         value = search(new_board, next_player, depth - 1)
         if value > best_score:
             best_score = value

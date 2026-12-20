@@ -19,6 +19,7 @@ STORES = {13: (35, 55, 125, 245), 6: (775, 55, 865, 245)}
 board, turn, ai_moves, move_num, run_id = [4]*6 + [0] + [4]*6 + [0], 0, 0, 0, 0
 game_over, animating, paused, turn_start = False, False, False, 0.0
 timer_id, active_pit, active_text, hover_pit = None, None, "", None
+pause_wait = None  # seconds the Human had already thought when Pause was pressed
 saved_cfg = {}
 
 # --- 2. Game rules & step-by-step animation snapshots ---
@@ -66,7 +67,7 @@ def run_ai(b, player, algo, eval_name, depth, beam_w):
         r = minimax.get_best_move(b, player, depth=depth, use_advanced=use_adv)
         move, nodes = r["best_move"], r["nodes_visited"]
     elif algo == "Alpha-Beta":
-        move, _, nodes = final_AI_project.calculate_time(b, depth, use_advanced=use_adv, ai_player=player)
+        move, _, nodes = final_AI_project.get_best_move(b, depth, use_advanced=use_adv, ai_player=player)
     elif algo == "Expectimax":
         move, _, nodes = ExpectiMax.Expectimax(b, player, player, depth, use_advanced=use_adv)
     elif algo == "Beam Search":
@@ -97,7 +98,7 @@ def draw_stones(cx, cy, count, cols, rows, gap=13):
 # Redraw the Mancala board, highlights, stone counts, and scoreboard
 def draw_board():
     canvas.delete("all")
-    legal = get_legal_moves(board, turn) if not game_over and not animating else []
+    legal = get_legal_moves(board, turn) if not game_over and not animating and not paused else []
     ai_mode = saved_cfg.get("mode") == "AI vs AI"
     canvas.create_rectangle(24, 24, 884, 284, fill=SHADOW, outline="")
     canvas.create_rectangle(18, 18, 878, 278, fill=WOOD, outline=RIM, width=5)
@@ -167,7 +168,7 @@ def make_move(pit, ai_info=None, human_time=0.0):
     steps, final_b, next_p, extra, cap = get_move_steps(board, mover, pit)
     animating = True
     def finish():
-        global board, turn, game_over, ai_moves, move_num
+        global board, turn, game_over, ai_moves, move_num, paused
         if my_run != run_id:
             return
         board, turn = final_b, next_p
@@ -187,6 +188,8 @@ def make_move(pit, ai_info=None, human_time=0.0):
         add_log(f"#{move_num} | {who} | Move: pit {pit} (#{side_n}) | Time: {elapsed*1000:.2f} ms ({elapsed:.4f} s) | Counter: {counter}{notes}")
         if is_game_over(board):
             game_over = True
+            paused = False  # a finished game cannot stay paused
+            pause_btn.config(text="Pause")
             p0, p1 = board[6], board[13]
             msg = f"{player_name(0)} WINS! ({p0} to {p1})" if p0 > p1 else f"{player_name(1)} WINS! ({p1} to {p0})" if p1 > p0 else f"DRAW! ({p0} to {p1})"
             status_lbl.config(text=f"GAME OVER — {msg}", fg=P0_COL if p0 > p1 else P1_COL if p1 > p0 else GOLD)
@@ -239,13 +242,13 @@ def pit_at(x, y):
 # Handle a mouse click on a legal Human pit
 def on_click(e):
     p = pit_at(e.x, e.y)
-    if not game_over and not animating and not is_ai_turn(turn) and p in get_legal_moves(board, turn):
+    if not game_over and not animating and not paused and not is_ai_turn(turn) and p in get_legal_moves(board, turn):
         make_move(p, human_time=(time.perf_counter() - turn_start if turn_start else 0.0))
 
 # Highlight a legal Human pit under the mouse cursor
 def on_hover(e):
     global hover_pit
-    p = None if (game_over or animating or is_ai_turn(turn)) else pit_at(e.x, e.y)
+    p = None if (game_over or animating or paused or is_ai_turn(turn)) else pit_at(e.x, e.y)
     p = p if p in get_legal_moves(board, turn) else None
     if p != hover_pit:
         hover_pit = p
@@ -281,24 +284,33 @@ def start_game(restart=False):
     turn_start = time.perf_counter()
     log_box.delete(0, "end")
     print(f"\n=== NEW GAME ({saved_cfg['mode']}) ===")
-    pause_btn.config(text="Pause", state="normal" if saved_cfg["mode"] == "AI vs AI" else "disabled")
+    pause_btn.config(text="Pause", state="normal")
     ai_line1.config(text="AI info will appear after the AI plays a move.")
     ai_line2.config(text="Nodes: —  |  Time: —  |  Extra Turn: No  |  AI Moves: 0")
     draw_board()
     next_turn()
 
-# Pause or resume AI vs AI playback
+# Pause or resume the game (works in every mode)
 def toggle_pause():
-    global paused
-    if saved_cfg.get("mode") != "AI vs AI" or game_over:
+    global paused, pause_wait, turn_start
+    if game_over:
         return
     paused = not paused
     pause_btn.config(text="Resume" if paused else "Pause")
     if paused:
-        cancel_timer()
+        # Remember how long the Human had already been thinking, so the pause is not counted
+        pause_wait = (time.perf_counter() - turn_start) if (not animating and not is_ai_turn(turn)) else None
+        # While a move is animating, the pending timer is the animation itself.
+        # Cancelling it would freeze the game, so the move finishes first and then the game stops.
+        if not animating:
+            cancel_timer()
         status_lbl.config(text="PAUSED — Click Resume", fg=GOLD)
+        draw_board()
     elif not animating:
         next_turn()
+        if pause_wait is not None and not is_ai_turn(turn):
+            turn_start = time.perf_counter() - pause_wait
+        pause_wait = None
 
 # Update turn options, Pause button, and AI rows when playing mode changes
 def on_mode_change(e=None):
@@ -306,7 +318,7 @@ def on_mode_change(e=None):
     opts = ["AI 1 (Bottom)", "AI 2 (Top)"] if is_ai else ["Human (Bottom)", "AI (Top)"]
     first_combo.config(values=opts)
     first_var.set(opts[0])
-    pause_btn.config(state="normal" if is_ai else "disabled")
+    pause_btn.config(state="normal")
     top_lbl.config(text="AI 2 (Top):" if is_ai else "AI (Top):")
     bot_row.pack(fill="x", pady=(6, 0)) if is_ai else bot_row.pack_forget()
 

@@ -137,7 +137,7 @@ def get_ai_move(algo_choice, board, use_advanced, depth, beam_width, greedy_agen
         chosen_pit = result["best_move"]
         nodes_visited = result["nodes_visited"]
     elif algo_choice == "2":
-        chosen_pit, _, nodes_visited = final_AI_project.calculate_time(
+        chosen_pit, _, nodes_visited = final_AI_project.get_best_move(
             board, depth, use_advanced=use_advanced, ai_player=AI
         )
     elif algo_choice == "3":
