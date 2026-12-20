@@ -112,7 +112,10 @@ def Expectimax(board, player, ai_player, depth):
 #We use it to calculate how long the AI takes to decides
     start_time = time.perf_counter()
 #Recursive function the explores the future game states recursively
+    state_count=0
     def search(board, current_player, depth):
+        nonlocal state_count
+        state_count+=1
         # Base case
         if depth == 0 or sum(board[0]) == 0 or sum(board[2]) == 0:
             return Evaluate(board, ai_player)
@@ -159,7 +162,7 @@ def Expectimax(board, player, ai_player, depth):
 
     elapsed_time = time.perf_counter() - start_time
 
-    return best_pit, elapsed_time
+    return best_pit, elapsed_time, state_count
 
 
 # ==========================================
@@ -270,7 +273,7 @@ def main():
 
             print("\nAI is thinking...")
 
-            chosen_pit, elapsed_time = Expectimax(
+            chosen_pit, elapsed_time, counter = Expectimax(
                 GameBoard,
                 current_player,
                 ai_player,
@@ -283,6 +286,7 @@ def main():
 
             print("AI chooses pit:", 6 - chosen_pit)   # label matches the reversed display
             print("Thinking time:", elapsed_time, "seconds")
+            print("Counter:", counter)
 
         # ==================================
         # APPLY THE MOVE

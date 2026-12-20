@@ -109,7 +109,7 @@ def generate_successors(board, player, ai_player):
 def Beam(board, player, ai_player, depth, beam_width):
 
     start_time = time.perf_counter()
-
+    counter=0
     if depth <= 0 or beam_width <= 0 or player != ai_player:
         elapsed_time = time.perf_counter() - start_time
         return None, elapsed_time
@@ -132,6 +132,7 @@ def Beam(board, player, ai_player, depth, beam_width):
             )
 
             for new_board, next_player, pit, score in successors:
+                counter+=1
 
                 # Remember the AI's first move
                 if first_move is None:
@@ -169,7 +170,7 @@ def Beam(board, player, ai_player, depth, beam_width):
 
     elapsed_time = time.perf_counter() - start_time
 
-    return best_pit, elapsed_time
+    return best_pit, elapsed_time, counter
 
 
 # ==========================================
@@ -280,7 +281,7 @@ def main():
 
             print("\nAI is thinking...")
 
-            chosen_pit, elapsed_time = Beam(
+            chosen_pit, elapsed_time, counter = Beam(
                 GameBoard,
                 current_player,
                 ai_player,
@@ -294,6 +295,7 @@ def main():
 
             print("AI chooses pit:", 6 - chosen_pit)   # label matches the reversed display
             print("Thinking time:", elapsed_time, "seconds")
+            print("Counter:", counter)
 
         # ==================================
         # APPLY THE MOVE
