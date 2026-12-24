@@ -1,0 +1,6 @@
+- Python libraries used by the project (all are part of the Python standard library,
+- so nothing needs to be installed with pip):
+	- time      , measures AI execution time
+	- tkinter   , GUI (tkinter and tkinter.ttk)
+- Python 3.9 or newer is required.
+- Linux only: install tkinter with: sudo apt install python3-tk
